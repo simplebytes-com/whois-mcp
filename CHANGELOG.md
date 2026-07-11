@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-07-11
+
+### Changed
+- Replaced the vendored WHOIS parser with `@domaindetails/whois-parser@^1.2.0` — the shared, hardened parser used across DomainDetails. Fixes wrong-line captures, dropped `.ru`/`.jp` status fields, and adds sectioned-format support (.uk, .it, .nl, .ee, .dk, .fi, .at), nameserver/date normalization, IDN punycode and server-specific query formats (DENIC, JPRS, Verisign).
+
+### Added
+- `whois_lookup` now reports `available: true` with a message when a domain is unregistered (previously an unhelpful parse of the "no match" text)
+- Rate-limit and access-restriction responses (.ch, .es, quota errors) are detected and returned as clear errors instead of empty data
+- New parsed fields: `registrarUrl`, `registrarIanaId`, `registrarWhoisServer`, `abuseContactEmail`, `registrantCountry`
+
 ## [1.0.0] - 2025-10-30
 
 ### Added

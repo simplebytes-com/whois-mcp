@@ -1,4 +1,4 @@
-import { whoisQuery, parseWhoisData } from './whois-parser.js';
+import { whoisQuery, parseWhoisData } from '@domaindetails/whois-parser';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -82,6 +82,29 @@ export class WhoisClient {
 
       // Parse WHOIS response
       const parsed = parseWhoisData(rawWhois, domain);
+
+      if (parsed.isRateLimited) {
+        return {
+          domain,
+          found: false,
+          error: `WHOIS server ${whoisServer} refused the query (rate limit or access restriction). Try again later or use the registry's web WHOIS.`,
+          server: whoisServer,
+          timestamp: new Date().toISOString(),
+          rawData: rawWhois
+        };
+      }
+
+      if (parsed.isAvailable) {
+        return {
+          domain,
+          found: false,
+          available: true,
+          message: 'Domain appears to be unregistered and available for registration.',
+          server: whoisServer,
+          timestamp: new Date().toISOString(),
+          rawData: rawWhois
+        };
+      }
 
       return {
         domain,

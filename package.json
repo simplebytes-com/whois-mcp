@@ -1,6 +1,6 @@
 {
   "name": "whois-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "WHOIS MCP Server - Domain registration lookup using proper WHOIS protocol (port 43). Supports 877+ TLDs with parsing for 169 ccTLDs.",
   "mcpName": "io.github.simplebytes-com/whois-mcp",
   "main": "build/index.js",
@@ -45,6 +45,7 @@
     "url": "https://github.com/simplebytes-com/whois-mcp/issues"
   },
   "dependencies": {
+    "@domaindetails/whois-parser": "^1.2.0",
     "@modelcontextprotocol/sdk": "^0.6.0",
     "node-fetch": "^3.3.2"
   },

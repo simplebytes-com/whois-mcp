@@ -61,7 +61,12 @@ export class WhoisLookupTool {
     };
 
     if (!result.found) {
-      formatted.error = result.error || 'Domain not found or WHOIS query failed';
+      if (result.available) {
+        formatted.available = true;
+        formatted.message = result.message || 'Domain appears to be unregistered and available for registration.';
+      } else {
+        formatted.error = result.error || 'Domain not found or WHOIS query failed';
+      }
       return formatted;
     }
 
