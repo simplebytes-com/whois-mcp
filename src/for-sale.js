@@ -5,7 +5,7 @@ import { isIP } from 'node:net';
 export function normalizeDomain(input) {
   const name = typeof input === 'string' ? input.trim().replace(/\.$/, '') : '';
   const ascii = /[\s\/:@?#%\\]/u.test(name) ? '' : domainToASCII(name);
-  if (!ascii.includes('.') || ascii.length > 253 || isIP(ascii) ||
+  if (ascii.length > 253 || isIP(ascii) ||
       ascii.split('.').some(s => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(s))) {
     throw new Error('Expected a domain name');
   }
@@ -17,8 +17,9 @@ export function normalizeDomain(input) {
 export function parseSaleRecords(records) {
   const prices = [];
   const seen = new Set();
+  // resolveTxt returns one Latin-1 code unit per wire octet.
   for (const record of records) {
-    if (record.length !== 1 || Buffer.byteLength(record[0]) > 255) continue;
+    if (record.length !== 1 || record[0].length > 255) continue;
     const value = record[0];
     if (!value.startsWith('v=FORSALE1;') || seen.has(value)) continue;
     seen.add(value);
@@ -31,7 +32,7 @@ export function parseSaleRecords(records) {
 export async function forSale(input, resolver = new Resolver({ timeout: 1800, tries: 1 })) {
   const domain = normalizeDomain(input);
   const name = '_for-sale.' + domain;
-  if (domain.endsWith('.arpa') || name.length > 253) return { domain, status: 'out_of_scope' };
+  if (domain === 'arpa' || domain.endsWith('.arpa') || name.length > 253) return { domain, status: 'out_of_scope' };
   try {
     return { domain, ...parseSaleRecords(await resolver.resolveTxt(name)) };
   } catch (error) {
