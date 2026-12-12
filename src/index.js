@@ -1,3 +1,4 @@
+import { forSale, saleTool } from './for-sale.js';
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
@@ -45,6 +46,7 @@ class WhoisMcpServer {
           this.whoisLookupTool.getToolDefinition(),
           this.refreshServersTool.getToolDefinition(),
           this.listTLDsTool.getToolDefinition(),
+          saleTool,
         ],
       };
     });
@@ -57,6 +59,10 @@ class WhoisMcpServer {
         let result;
 
         switch (name) {
+          case "domain_for_sale":
+            result = await forSale(args?.domain);
+            break;
+
           case "whois_lookup":
             result = await this.whoisLookupTool.execute(args);
             break;

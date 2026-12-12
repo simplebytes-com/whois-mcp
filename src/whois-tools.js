@@ -1,3 +1,4 @@
+import { forSale } from './for-sale.js';
 import { WhoisClient } from './whois-client.js';
 import { exec } from 'child_process';
 import { promisify } from 'util';
@@ -27,6 +28,11 @@ export class WhoisLookupTool {
             type: 'string',
             description: 'The domain name to look up (e.g., example.com, theo.gg, mineo.pl)'
           },
+          include_for_sale: {
+            type: 'boolean',
+            description: 'Also query the local DNS resolver for an RFC 10023 sale signal.',
+            default: false
+          },
           include_raw: {
             type: 'boolean',
             description: 'If true, include raw WHOIS response data in the result',
@@ -48,7 +54,9 @@ export class WhoisLookupTool {
 
     const result = await this.whoisClient.lookupDomain(domain);
 
-    return this.formatResult(result, include_raw);
+    const formatted = this.formatResult(result, include_raw);
+    if (params.include_for_sale === true) formatted.for_sale = await forSale(domain);
+    return formatted;
   }
 
   formatResult(result, includeRaw) {
