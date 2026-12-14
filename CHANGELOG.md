@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tool annotations: lookups and listings are marked read-only. `refresh_whois_servers` is marked as writing, because it rewrites the local server dictionary.
 
 ### Changed
+- Bundle the reviewed 1.3.0 parser from a locked local build archive while npm publication is pending. Consumers no longer install the old parser.
 - Check single-label sale signals, exclude the entire ARPA tree, and count DNS TXT octets correctly for UTF-8 text.
 - The MCP server reports the package version (was fixed at 1.0.0).
 - Upgrade `@modelcontextprotocol/sdk` from 0.6 to 1.32 and esbuild to 0.28. `npm audit` reports no known vulnerabilities.

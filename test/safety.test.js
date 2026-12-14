@@ -70,3 +70,10 @@ for (const entrypoint of ['../src/index.js', '../build/index.js']) {
     }
   });
 }
+
+test('the build parser handles wrapped JPRS redaction and access denials', async () => {
+  const { parseWhoisData, isRateLimited } = await import('@domaindetails/whois-parser');
+  const contact = 'Contact Information:\n[Postal Address] Tokyo\n    Japan\n    REDACTED\n    hidden\n[Postal code] 100-0000';
+  assert.equal(parseWhoisData(contact, 'test.jp').jprs.publicContact.address, 'Tokyo\nJapan');
+  assert.equal(isRateLimited('access will only be enabled for\r\n        IP addresses authorised by the registry'), true);
+});
