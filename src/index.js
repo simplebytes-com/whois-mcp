@@ -6,6 +6,10 @@ import {
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { WhoisClient } from "./whois-client.js";
+import { readFileSync } from "node:fs";
+
+// package.json sits one level above both src/ and build/.
+const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 import { WhoisLookupTool, RefreshServersTool, ListTLDsTool } from "./whois-tools.js";
 
 /**
@@ -18,7 +22,7 @@ class WhoisMcpServer {
     this.server = new Server(
       {
         name: "whois-mcp",
-        version: "1.0.0",
+        version,
       },
       {
         capabilities: {
@@ -56,6 +60,7 @@ class WhoisMcpServer {
       const { name, arguments: args } = request.params;
 
       try {
+        if (args != null && (typeof args !== 'object' || Array.isArray(args))) throw new Error('Expected an arguments object');
         let result;
 
         switch (name) {

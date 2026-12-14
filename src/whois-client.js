@@ -1,5 +1,6 @@
 import { whoisQuery, parseWhoisData } from '@domaindetails/whois-parser';
 import { readFileSync } from 'fs';
+import { normalizeDomain } from './for-sale.js';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
@@ -36,7 +37,10 @@ export class WhoisClient {
    * @returns {string|null} WHOIS server or null
    */
   getWhoisServer(tld) {
-    return this.whoisServers[tld.toLowerCase()] || null;
+    // Own string entries only, so names such as "constructor" never resolve.
+    const key = String(tld).toLowerCase();
+    const server = Object.hasOwn(this.whoisServers, key) ? this.whoisServers[key] : null;
+    return typeof server === 'string' && server ? server : null;
   }
 
   /**
@@ -59,8 +63,10 @@ export class WhoisClient {
       throw new Error('Domain parameter is required');
     }
 
-    // Clean domain name
-    domain = domain.toLowerCase().trim();
+    // Canonical ASCII name. Rejects URLs, IP addresses, whitespace and control
+    // characters before anything is written to a WHOIS socket.
+    domain = normalizeDomain(domain);
+    if (!domain.includes('.')) throw new Error('Expected a domain name');
 
     // Extract TLD
     const tld = this.extractTLD(domain);

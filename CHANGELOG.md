@@ -1,15 +1,26 @@
 # Changelog
 
-## Unreleased
-
-- Check single-label sale signals, exclude the entire ARPA tree, and count DNS TXT octets correctly for UTF-8 text.
-
-- Add RFC 10023 sale signals and asking prices through `domain_for_sale` and optional `include_for_sale` on registration lookups.
-
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.2.0] - 2026-12-14
+
+### Added
+- RFC 10023 sale signals and asking prices through `domain_for_sale` and optional `include_for_sale` on `whois_lookup` (closes #2).
+- Tool annotations: lookups and listings are marked read-only. `refresh_whois_servers` is marked as writing, because it rewrites the local server dictionary.
+
+### Changed
+- Check single-label sale signals, exclude the entire ARPA tree, and count DNS TXT octets correctly for UTF-8 text.
+- The MCP server reports the package version (was fixed at 1.0.0).
+- Upgrade `@modelcontextprotocol/sdk` from 0.6 to 1.32 and esbuild to 0.28. `npm audit` reports no known vulnerabilities.
+
+### Security
+- `whois_lookup` accepts only plain domain names. URLs, IP addresses, whitespace, line breaks and oversized labels are rejected before a WHOIS socket is opened, and names are sent as canonical ASCII.
+- WHOIS server selection reads own dictionary entries only, so TLDs such as `constructor` no longer resolve to object internals.
+- `refresh_whois_servers` starts the update script without a shell.
+- A failed sale-signal check no longer discards a completed WHOIS result. `list_supported_tlds` validates `limit`.
 
 ## [1.1.0] - 2026-07-11
 
