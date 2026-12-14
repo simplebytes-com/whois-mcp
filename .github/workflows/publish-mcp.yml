@@ -29,9 +29,9 @@ jobs:
       - name: Run build
         run: npm run build
 
-      - name: Run tests (if available)
-        run: npm test || echo "No tests configured"
-        continue-on-error: true
+      # A failing test must stop the release.
+      - name: Run tests
+        run: npm test
 
       - name: Publish to npm
         run: npm publish --access public

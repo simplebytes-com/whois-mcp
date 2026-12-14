@@ -6,12 +6,12 @@
     "url": "git+https://github.com/simplebytes-com/whois-mcp",
     "source": "github"
   },
-  "version": "1.0.0",
+  "version": "1.2.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "whois-mcp",
-      "version": "1.0.0",
+      "version": "1.2.0",
       "transport": {
         "type": "stdio"
       }

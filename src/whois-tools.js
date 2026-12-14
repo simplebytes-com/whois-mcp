@@ -1,10 +1,12 @@
+import { forSale } from './for-sale.js';
 import { WhoisClient } from './whois-client.js';
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
+const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
@@ -27,6 +29,11 @@ export class WhoisLookupTool {
             type: 'string',
             description: 'The domain name to look up (e.g., example.com, theo.gg, mineo.pl)'
           },
+          include_for_sale: {
+            type: 'boolean',
+            description: 'Also query the local DNS resolver for an RFC 10023 sale signal.',
+            default: false
+          },
           include_raw: {
             type: 'boolean',
             description: 'If true, include raw WHOIS response data in the result',
@@ -35,12 +42,13 @@ export class WhoisLookupTool {
         },
         required: ['domain'],
         additionalProperties: false
-      }
+      },
+      annotations: readOnly
     };
   }
 
   async execute(params) {
-    const { domain, include_raw = false } = params;
+    const { domain, include_raw = false } = params ?? {};
 
     if (!domain) {
       throw new Error('Domain parameter is required');
@@ -48,7 +56,12 @@ export class WhoisLookupTool {
 
     const result = await this.whoisClient.lookupDomain(domain);
 
-    return this.formatResult(result, include_raw);
+    const formatted = this.formatResult(result, include_raw);
+    if (params.include_for_sale === true) {
+      // The sale signal is optional. It must never discard a completed lookup.
+      formatted.for_sale = await forSale(domain).catch(() => ({ status: 'unknown', prices: [] }));
+    }
+    return formatted;
   }
 
   formatResult(result, includeRaw) {
@@ -112,7 +125,9 @@ export class RefreshServersTool {
         type: 'object',
         properties: {},
         additionalProperties: false
-      }
+      },
+      // Rewrites the local server dictionary from IANA, so it is not read-only.
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }
     };
   }
 
@@ -125,9 +140,11 @@ export class RefreshServersTool {
       console.error(`Script path: ${scriptPath}`);
 
       // Run the fetch script
-      const { stdout, stderr } = await execAsync(`node "${scriptPath}"`, {
+      // No shell: the install path is passed as a single argument.
+      const { stdout, stderr } = await execFileAsync(process.execPath, [scriptPath], {
         cwd: __dirname,
-        timeout: 60000 // 60 second timeout
+        timeout: 60000, // 60 second timeout
+        maxBuffer: 1024 * 1024
       });
 
       if (stderr) {
@@ -176,18 +193,20 @@ export class ListTLDsTool {
         type: 'object',
         properties: {
           limit: {
-            type: 'number',
-            description: 'Maximum number of TLDs to return (default: all)',
-            default: null
+            type: 'integer',
+            minimum: 1,
+            description: 'Maximum number of TLDs to return (default: all)'
           }
         },
         additionalProperties: false
-      }
+      },
+      annotations: { ...readOnly, openWorldHint: false }
     };
   }
 
   async execute(params) {
-    const { limit } = params;
+    const { limit } = params ?? {};
+    if (limit != null && (!Number.isInteger(limit) || limit < 1)) throw new Error('Expected a positive integer limit');
 
     const allTLDs = this.whoisClient.getAvailableTLDs();
     const tlds = limit ? allTLDs.slice(0, limit) : allTLDs;
