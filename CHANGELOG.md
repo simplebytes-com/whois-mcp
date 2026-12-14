@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - WHOIS server selection reads own dictionary entries only, so TLDs such as `constructor` no longer resolve to object internals.
 - `refresh_whois_servers` starts the update script without a shell.
 - A failed sale-signal check no longer discards a completed WHOIS result. `list_supported_tlds` validates `limit`.
+- The publish workflow now stops when tests fail. Tests previously ran with `continue-on-error`.
 
 ## [1.1.0] - 2026-07-11
 
